@@ -1,3 +1,5 @@
+package nz.lokens2023.algorithm_1
+
 import kotlin.math.max
 
 class Account(
@@ -18,9 +20,9 @@ fun create(a: Account, amount: Long): Account {
     //
 
     if (amount > 0) {
-        var newA = copy(a);
-        newA.createdAmount += amount;
-        return newA;
+        var aNew = copy(a);
+        aNew.createdAmount += amount;
+        return aNew;
     } else {
         return a;
     }
@@ -28,9 +30,9 @@ fun create(a: Account, amount: Long): Account {
 
 fun burn(a: Account, amount: Long): Account {
     if (amount > 0 && balance(a) >= amount) {
-        var newA = copy(a);
-        newA.burnedAmount += amount;
-        return newA;
+        var aNew = copy(a);
+        aNew.burnedAmount += amount;
+        return aNew;
     }
     else {
         return a;
@@ -39,13 +41,13 @@ fun burn(a: Account, amount: Long): Account {
 
 fun giveTo(a: Account, amount: Long, id: String): Account {
     if (amount > 0 && balance(a) >= amount) {
-        var newA = copy(a);
+        var aNew = copy(a);
         // The pseudocode for this algorithm specifies using the old state
         // However it is safer to use the new state that was just created
         // Especially to avoid bugs in multithreaded environments or any potential mutation.
-        val current = newA.givenTo.getOrDefault(id, 0)
-        newA.givenTo[id] = current + amount;
-        return newA;
+        val current = aNew.givenTo.getOrDefault(id, 0)
+        aNew.givenTo[id] = current + amount;
+        return aNew;
     } else {
         return a;
     }
@@ -53,11 +55,11 @@ fun giveTo(a: Account, amount: Long, id: String): Account {
 
 fun ackFrom(a: Account, b: Account): Account {
     if (unackedFrom(a, b) > 0) {
-        var newA = copy(a);
-        val current = newA.ackFrom.getOrDefault(b.id, 0);
+        var aNew = copy(a);
+        val current = aNew.ackFrom.getOrDefault(b.id, 0);
         val received = b.givenTo.getOrDefault(a.id, 0);
-        newA.ackFrom[b.id] = maxOf(current, received);
-        return newA;
+        aNew.ackFrom[b.id] = maxOf(current, received);
+        return aNew;
     } else {
         return a;
     }
