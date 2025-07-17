@@ -1,0 +1,22 @@
+
+// Account: Query Operations
+
+import Account
+
+fun balance(a: Account) {
+    var debits: Long = a.createdAmount + a.ackFrom.values.sum()
+    var credits: Long = a.burnedAmount + a.givenTo.values.sum()
+    return debits - credits
+}
+
+fun unackedFrom(a: Account, b: Account) {
+    if (b.givenTo.containsKey(a.id) && a.ackFrom.containsKey(b.id)) {
+        return b.givenTo(a.id) - a.ackFrom(b.id)
+    }
+    else if (b.givenTo.containsKey(a.id)) {
+        return b.givenTo(a.id)
+    }
+    else {
+        return 0
+    }
+}
