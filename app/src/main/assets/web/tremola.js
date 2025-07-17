@@ -666,6 +666,10 @@ function set_chats_badge(nm) {
     e.innerHTML = cnt
 }
 
+function load_lokens_log(){
+    var log = tremola.lokens_log;
+}
+
 // --- util
 
 function unicodeStringToTypedArray(s) {
@@ -815,7 +819,8 @@ function resetTremola() { // wipes browser-side content
         "profile": {},
         "id": myId,
         "settings": get_default_settings(),
-        "board": {}
+        "board": {},
+        "lokens_log": get_default_lokens_log()
     }
     var n = recps2nm([myId])
 
@@ -1065,10 +1070,23 @@ function b2f_new_event(e) { // incoming SSB log event: we get map with three ent
                 }
             }
 
+        } else if (e.public[0] == "LOK") {
+
+            // Send the event to the backend to handle it
+            Android.new_lokens_event(e.public[1], e.public[2], e.public[3]);
+
         }
         persist();
         must_redraw = true;
     }
+}
+
+function b2f_new_lokens_log(log) {
+
+    // Some parsing may be needed but for now just directly assign the log
+    tremola.lokens_log = log;
+    persist();
+    load_lokens_log();
 }
 
 function b2f_new_contact(fid) {
@@ -1131,6 +1149,11 @@ function b2f_initialize(id) {
     load_chat_list()
     load_contact_list()
     load_board_list()
+
+    if(tremola.lokens_log == undefined) {
+        tremola.lokens_log = get_default_lokens_log();
+    }
+    load_lokens_log()
 
     closeOverlay();
     setScenario('chats');

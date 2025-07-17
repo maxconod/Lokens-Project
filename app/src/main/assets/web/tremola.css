@@ -481,6 +481,17 @@ input:checked + .slider:before {
   align-items: center;
 }
 
+.lokens_balance {
+  border: none;
+  text-align: center;
+  vertical-align: top;
+  height: 3em;
+  font-size: medium;
+  border-radius: 4pt;
+  box-shadow: 0 0 5px rgba(0,0,0,0.7);
+  /*background-color: #c1e1c1;*/
+}
+
 /* --------------------------------------------------------------------------- */
 /*                                Kanban Board                                 */
 /* --------------------------------------------------------------------------- */

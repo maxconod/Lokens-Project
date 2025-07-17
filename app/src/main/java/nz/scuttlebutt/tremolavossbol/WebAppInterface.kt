@@ -3,7 +3,6 @@ package nz.scuttlebutt.tremolavossbol
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Base64
@@ -20,6 +19,7 @@ import nz.scuttlebutt.tremolavossbol.utils.Bipf
 import nz.scuttlebutt.tremolavossbol.utils.Bipf.Companion.BIPF_LIST
 import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_IAM
 import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_TEXTANDVOICE
+import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_LOKENS
 import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_KANBAN
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toBase64
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toHex
@@ -172,6 +172,15 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
                 private_post_with_voice(tips, t, v, args.slice(4..args.lastIndex))
                 return
             }
+            "lokens:send" -> {
+
+                val sender = args[1]
+                val amount = args[2]
+                val recipient = args[3]
+                Log.d("lokens:send", "$amount from $sender to $recipient")
+                send_lokens(sender, amount, recipient)
+                return
+            }
             "get:media" -> {
                 if (checkSelfPermission(act, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(act, "No permission to access media files",
@@ -296,6 +305,28 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         val body = Bipf.encode(lst)
         if (body != null)
             act.tinyNode.publish_public_content(body)
+    }
+
+    fun send_lokens(sender: String, amount: String, recipient: String) {
+
+        val lst = Bipf.mkList()
+
+        Bipf.list_append(lst, TINYSSB_APP_LOKENS)
+        Bipf.list_append(lst, Bipf.mkString(sender))
+        Bipf.list_append(lst, Bipf.mkString(amount))
+        Bipf.list_append(lst, Bipf.mkString(recipient))
+
+        val body = Bipf.encode(lst)
+        if (body != null) {
+            act.tinyNode.publish_public_content(body)
+        }
+    }
+
+    @JavascriptInterface
+    fun new_lokens_event(sender: String, amount: String, recipient: String){
+
+        // For now I will just send back the amount as the new log
+        eval("b2f_new_lokens_log('$amount')")
     }
 
     fun kanban(bid: String?, prev: List<String>?, operation: String, args: List<String>?) {
