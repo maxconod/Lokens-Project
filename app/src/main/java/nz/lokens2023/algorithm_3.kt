@@ -50,7 +50,7 @@ fun hasAccountSmallerEqualAckFromAmounts(a: Account, b: Account) : Boolean {
 
 fun merge(a: Account, b: Account) : Account {
     if (a.id != b.id) {
-        throw Exception();
+        throw Exception("ERROR: IDs of both states must match.");
     }
 
     var aPrimePrime = initialize(a.id)
