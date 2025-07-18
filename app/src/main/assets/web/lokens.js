@@ -2,14 +2,20 @@
 
 "use strict";
 
-function get_default_lokens_log(){
+function get_new_ledger(){
     //Just returns a placeholder for now
+    myId;
     return "15";
 }
 
-function load_lokens_log() {
+function ledger_get_balance(id) {
+    ledger = tremola.lokens_ledger;
+    return 15
+}
+
+function load_lokens_page() {
     // Retrieve the balance from tremola.lokens_log
-    var balance = tremola.lokens_log; // placeholder value
+    var balance = ledger_get_balance(myId);
 
     // Get the balance container div
     var balanceDiv = document.getElementById('balance_container');
@@ -84,6 +90,8 @@ function confirm_send_lokens() {
     // Hide the overlay
     if (overlay) overlay.style.display = 'none';
 
-    backend("lokens:send "+ myId + " " + amount + " " + selectedContact);
+    ledger = tremola.lokens_ledger; // Stringify into JSON
+
+    backend("lokens:send "+ ledger + " " + amount + " " + selectedContact);
 
 }

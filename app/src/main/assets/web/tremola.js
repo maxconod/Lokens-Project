@@ -666,10 +666,6 @@ function set_chats_badge(nm) {
     e.innerHTML = cnt
 }
 
-function load_lokens_log(){
-    var log = tremola.lokens_log;
-}
-
 // --- util
 
 function unicodeStringToTypedArray(s) {
@@ -820,7 +816,7 @@ function resetTremola() { // wipes browser-side content
         "id": myId,
         "settings": get_default_settings(),
         "board": {},
-        "lokens_log": get_default_lokens_log()
+        "lokens_ledger": get_new_ledger()
     }
     var n = recps2nm([myId])
 
@@ -1073,7 +1069,7 @@ function b2f_new_event(e) { // incoming SSB log event: we get map with three ent
         } else if (e.public[0] == "LOK") {
 
             // Send the event to the backend to handle it
-            Android.new_lokens_event(e.public[1], e.public[2], e.public[3]);
+            Android.new_ledger_received(e.public[1]);
 
         }
         persist();
@@ -1081,12 +1077,12 @@ function b2f_new_event(e) { // incoming SSB log event: we get map with three ent
     }
 }
 
-function b2f_new_lokens_log(log) {
+function b2f_new_lokens_ledger(ledger) {
 
     // Some parsing may be needed but for now just directly assign the log
-    tremola.lokens_log = log;
+    tremola.lokens_ledger = ledger;
     persist();
-    load_lokens_log();
+    load_lokens_page();
 }
 
 function b2f_new_contact(fid) {
@@ -1150,8 +1146,8 @@ function b2f_initialize(id) {
     load_contact_list()
     load_board_list()
 
-    if(tremola.lokens_log == undefined) {
-        tremola.lokens_log = get_default_lokens_log();
+    if(tremola.lokens_ledger == undefined) {
+        tremola.lokens_ledger = get_new_ledger();
     }
     load_lokens_log()
 

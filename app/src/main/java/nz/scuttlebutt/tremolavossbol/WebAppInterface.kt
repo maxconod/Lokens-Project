@@ -174,11 +174,11 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
             }
             "lokens:send" -> {
 
-                val sender = args[1]
+                val ledger = args[1]
                 val amount = args[2]
                 val recipient = args[3]
-                Log.d("lokens:send", "$amount from $sender to $recipient")
-                send_lokens(sender, amount, recipient)
+                Log.d("lokens:send", "$amount from me to $recipient")
+                send_lokens(ledger, amount, recipient)
                 return
             }
             "get:media" -> {
@@ -307,14 +307,14 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
             act.tinyNode.publish_public_content(body)
     }
 
-    fun send_lokens(sender: String, amount: String, recipient: String) {
+    fun send_lokens(ledger: String, amount: String, recipient: String) {
 
         val lst = Bipf.mkList()
 
+        //GiveTo from ME to recipient
+
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
-        Bipf.list_append(lst, Bipf.mkString(sender))
-        Bipf.list_append(lst, Bipf.mkString(amount))
-        Bipf.list_append(lst, Bipf.mkString(recipient))
+        Bipf.list_append(lst, Bipf.mkString(ledger))
 
         val body = Bipf.encode(lst)
         if (body != null) {
@@ -323,10 +323,10 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     @JavascriptInterface
-    fun new_lokens_event(sender: String, amount: String, recipient: String){
+    fun new_ledger_received(ledger: String, old_ledger: String) {
 
-        // For now I will just send back the amount as the new log
-        eval("b2f_new_lokens_log('$amount')")
+        // Merge ledger and new ledger here
+        eval("b2f_new_lokens_ledger('$ledger')")
     }
 
     fun kanban(bid: String?, prev: List<String>?, operation: String, args: List<String>?) {
