@@ -3,7 +3,8 @@
 "use strict";
 
 function get_new_ledger(){
-    //Just returns a placeholder for now
+    //This is called only once, at the very first time, it should create a new ledger and add
+    //a new account with myId as the id
     myId;
     return "15";
 }
