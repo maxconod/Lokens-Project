@@ -1,4 +1,4 @@
-package nz.lokens2023.algorithm_4
+package nz.lokens2023
 
 import nz.lokens2023.algorithm_1.Account
 import nz.lokens2023.algorithm_1.initialize
