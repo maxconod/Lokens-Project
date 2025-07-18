@@ -2,6 +2,10 @@ package nz.lokens2023.algorithm_1
 
 import kotlin.math.max
 
+import nz.lokens2023.algorithm_2.balance;
+import nz.lokens2023.algorithm_2.unackedFrom;
+
+
 class Account(
     val id: String,
     var createdAmount: Long = 0,
@@ -78,22 +82,6 @@ fun copy(a: Account): Account {
         ackFrom = a.ackFrom.toMutableMap()
     );
 }
-
-/*
-*   Should be part of Algorithm 2
-*/
-
-/*
-fun balance(a: Account): Long {
-    val given = a.givenTo.values.sum();
-    val acked = a.ackFrom.values.sum();
-    return a.createdAmount + acked - (a.burnedAmount + given);
-}
-*/
-
-/*
-*
-*/
 
 
 
