@@ -2,7 +2,7 @@ package nz.lokens2023.algorithm_2
 
 // Account: Query Operations
 
-import Account
+import nz.lokens2023.algorithm_1.Account
 
 fun balance(a: Account) : Long {
     var debits: Long = a.createdAmount + a.ackFrom.values.sum()
