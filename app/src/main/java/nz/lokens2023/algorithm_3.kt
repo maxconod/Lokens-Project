@@ -32,7 +32,7 @@ fun doesAccountContainAckFromKeys(a: Account, b: Account) : Boolean {
 
 fun hasAccountSmallerEqualGivenToAmounts(a: Account, b: Account) : Boolean {
     for (key in a.givenTo.keys) {
-        if (a.givenTo[key] > b.givenTo[key]) {
+        if (a.givenTo[key]!! > b.givenTo[key]!!) {
             return false
         }
     }
@@ -41,7 +41,7 @@ fun hasAccountSmallerEqualGivenToAmounts(a: Account, b: Account) : Boolean {
 
 fun hasAccountSmallerEqualAckFromAmounts(a: Account, b: Account) : Boolean {
     for (key in a.ackFrom.keys) {
-        if (a.ackFrom[key] > b.ackFrom[key]) {
+        if (a.ackFrom[key]!! > b.ackFrom[key]!!) {
             return false
         }
     }
@@ -61,13 +61,13 @@ fun merge(a: Account, b: Account) : Account {
     var R = a.givenTo.keys.union(b.givenTo.keys)
     for (id in R) {
         if (a.givenTo.containsKey(id) && b.givenTo.containsKey(id)) {
-            aPrimePrime.givenTo[id] = maxOf(a.givenTo[id], b.givenTo[id])
+            aPrimePrime.givenTo[id] = maxOf(a.givenTo[id]!!, b.givenTo[id]!!)
         }
         else if (a.givenTo.containsKey(id)) {
-            aPrimePrime.givenTo[id] = a.givenTo[id]
+            aPrimePrime.givenTo[id] = a.givenTo[id]!!
         }
         else {
-            aPrimePrime.givenTo[id] = b.givenTo[id]
+            aPrimePrime.givenTo[id] = b.givenTo[id]!!
         }
     }
 
@@ -75,13 +75,13 @@ fun merge(a: Account, b: Account) : Account {
     var S = a.ackFrom.keys.union(b.ackFrom.keys)
     for (id in S) {
         if (a.ackFrom.containsKey(id) && b.ackFrom.containsKey(id)) {
-            aPrimePrime.ackFrom[id] = maxOf(a.ackFrom[id], b.ackFrom[id])
+            aPrimePrime.ackFrom[id] = maxOf(a.ackFrom[id]!!, b.ackFrom[id]!!)
         }
         else if (a.ackFrom.containsKey(id)) {
-            aPrimePrime.ackFrom[id] = a.ackFrom[id]
+            aPrimePrime.ackFrom[id] = a.ackFrom[id]!!
         }
         else {
-            aPrimePrime.ackFrom[id] = b.ackFrom[id]
+            aPrimePrime.ackFrom[id] = b.ackFrom[id]!!
         }
     }
 
