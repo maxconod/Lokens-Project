@@ -5,6 +5,8 @@ import kotlin.math.max
 import nz.lokens2023.algorithm_2.balance;
 import nz.lokens2023.algorithm_2.unackedFrom;
 
+// Ideally, would check in the backend for this.
+val C = setOf("@vlZ1RCuEEa8BDyhS0FikQun4ANFieSNiqZP65t8F00Q=.ed25519")
 
 class Account(
     val id: String,
@@ -19,11 +21,7 @@ fun initialize(id: String): Account {
 }
 
 fun create(a: Account, amount: Long): Account {
-    // TO-DO: Needs to check if a is in C
-
-    //
-
-    if (amount > 0) {
+    if (a.id in C && amount > 0) {
         var aNew = copy(a);
         aNew.createdAmount += amount;
         return aNew;
