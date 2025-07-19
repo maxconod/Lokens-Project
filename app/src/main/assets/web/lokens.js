@@ -3,18 +3,20 @@
 "use strict";
 
 
-function get_new_ledger(){
+function create_ledger(){
     //This is called only once, at the very first time, it should create a new ledger and add
     //a new account with myId as the id
     myId = id;
-    backend
-    tremola.lokens_ledger = backend("lokens:create" + " " + myid)
-    return tremola.lokens_ledger;
+    backend("lokens:create" + " " + myid)
+}
+
+function b2f_new_lokens_ledger(ledger) {
+    tremola.lokens_ledger = ledger;
 }
 
 function ledger_get_balance(id) {
     ledger = tremola.lokens_ledger;
-    return backend("lokens:balance" + " " + id)
+
 }
 
 function load_lokens_page() {
@@ -40,10 +42,14 @@ function confirm_burn_lokens() {}
 */
 
 function button_create_lokens() {
+    let amountInput = document.getElementById('lokens_create_amount');
+    if (!amountInput || !amountInput.value || Number(amountInput.value) <= 0) return;
 
+    let amount = amountInput.value;
+    backend("lokens:createLokens" + " " + amount);
+    amountInput.value = '';
 }
 
-function confirm_create_lokens() {}
 
 
 function button_send_lokens() {
