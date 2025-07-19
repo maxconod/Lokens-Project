@@ -23,6 +23,9 @@ import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_LOKEN
 import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_KANBAN
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toBase64
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toHex
+import nz.lokens2023.algorithm_1.Account
+import nz.lokens2023.algorithm_5.Ledger
+import nz.lokens2023.algorithm_1.giveTo
 import org.json.JSONArray
 
 
@@ -307,11 +310,22 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
             act.tinyNode.publish_public_content(body)
     }
 
-    fun send_lokens(ledger: String, amount: String, recipient: String) {
+    fun send_lokens(ledger: Ledger, amount: Long, recipient: String) {
 
         val lst = Bipf.mkList()
+        val myId = act.idStore.identity.public
 
         //GiveTo from ME to recipient
+        if (amount == null || amount <= 0L) {
+            error("Invalid amount of tokens: $amount")
+            return
+        }
+
+        val myAccount = ledger.idToAccounts[myId]
+        val updatedMyAccount = giveTo(myAccount, amount, recipient)
+
+        // Update the ledger
+        val newLedger = add(ledger, updatedMyAccount)
 
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
         Bipf.list_append(lst, Bipf.mkString(ledger))
@@ -323,7 +337,7 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     @JavascriptInterface
-    fun new_ledger_received(ledger: String, old_ledger: String) {
+    fun new_ledger_received(ledger: Ledger, old_ledger: String) {
 
         // Merge ledger and new ledger here
         eval("b2f_new_lokens_ledger('$ledger')")
