@@ -28,6 +28,9 @@ import nz.lokens2023.algorithm_5.Ledger
 import nz.lokens2023.algorithm_1.giveTo
 import org.json.JSONArray
 
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
 
 // pt 3 in https://betterprogramming.pub/5-android-webview-secrets-you-probably-didnt-know-b23f8a8b5a0c
 
@@ -262,6 +265,10 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         })
     }
 
+    fun ledgerToJson(ledger: Ledger): String {
+        return Json.encodeToString(ledger)
+    }
+
     private fun importIdentity(secret: String): Boolean {
         Log.d("D/importIdentity", secret)
         if (act.idStore.setNewIdentity(Base64.decode(secret, Base64.DEFAULT))) {
@@ -337,7 +344,7 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     @JavascriptInterface
-    fun new_ledger_received(ledger: Ledger, old_ledger: String) {
+    fun new_ledger_received(ledger: Ledger, old_ledger: Ledger) {
 
         // Merge ledger and new ledger here
         eval("b2f_new_lokens_ledger('$ledger')")

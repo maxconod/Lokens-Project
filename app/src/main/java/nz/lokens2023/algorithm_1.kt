@@ -5,9 +5,12 @@ import kotlin.math.max
 import nz.lokens2023.algorithm_2.balance;
 import nz.lokens2023.algorithm_2.unackedFrom;
 
+import kotlinx.serialization.Serializable
+
 // Ideally, would check in the backend for this.
 val C = setOf("@vlZ1RCuEEa8BDyhS0FikQun4ANFieSNiqZP65t8F00Q=.ed25519")
 
+@Serializable
 class Account(
     val id: String,
     var createdAmount: Long = 0,

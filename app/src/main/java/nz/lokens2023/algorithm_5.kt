@@ -5,6 +5,9 @@ import nz.lokens2023.algorithm_2.balance
 import nz.lokens2023.algorithm_3.merge
 import nz.lokens2023.algorithm_3.lessOrEqual
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 class Ledger(
     val idToAccounts: MutableMap<String, Account> = mutableMapOf()
 )
