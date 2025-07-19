@@ -12,6 +12,7 @@ function create_ledger(){
 
 function b2f_new_lokens_ledger(ledger) {
     tremola.lokens_ledger = ledger;
+    persist()
 }
 
 function ledger_get_balance(id) {
