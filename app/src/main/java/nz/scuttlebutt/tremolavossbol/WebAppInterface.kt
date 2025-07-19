@@ -24,6 +24,9 @@ import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_KANBA
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toBase64
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toHex
 import nz.lokens2023.algorithm_1.Account
+import nz.lokens2023.algorithm_1.create
+import nz.lokens2023.algorithm_5.initialize as initializeLedger
+import nz.lokens2023.algorithm_1.initialize as initializeAccount
 import nz.lokens2023.algorithm_5.Ledger
 import nz.lokens2023.algorithm_1.giveTo
 import org.json.JSONArray
@@ -187,6 +190,16 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
                 send_lokens(ledger, amount, recipient)
                 return
             }
+            "lokens:createLokens" -> {
+                val amount = args[1]
+                create_lokens(amount)
+                return
+            }
+            "lokens:create" -> {
+                val myId = args[1]
+                create_ledger(myId)
+                return
+            }
             "get:media" -> {
                 if (checkSelfPermission(act, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(act, "No permission to access media files",
@@ -341,6 +354,26 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         if (body != null) {
             act.tinyNode.publish_public_content(body)
         }
+    }
+
+    fun create_lokens(amount: Long) {
+
+        val lst = Bipf.mkList()
+        val myId = act.idStore.identity.public
+        val myAccount = ledger.idToAccounts[myId]
+        val updatedMyAccount = create(myAccount, amount)
+
+        // Update the ledger
+        val newLedger = add(ledger, updatedMyAccount)
+    }
+
+    fun create_ledger(myId: String) {
+        val lst = Bipf.mkList()
+        val newLedger = initializeLedger()
+        val account =initializeAccount(myId)
+
+        // Update the ledger
+        val updatedLedger = add(newLedger, account)
     }
 
     @JavascriptInterface
