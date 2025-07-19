@@ -11,6 +11,7 @@
   <script type="text/javascript" charset="UTF-8" src="pinch-zoom.min.js"></script>
   <script type="text/javascript" charset="UTF-8" src="board.js"></script>
   <script type="text/javascript" charset="UTF-8" src="board_ui.js"></script>
+  <script type="text/javascript" charset="UTF-8" src="lokens.js"></script>
 </head>
 <body style="background-image: url('img/splash-as-background.jpg'); background-size: cover; background-color: white; overflow: hidden" onload="backend('ready');">
 <div style="width: 100%; height: 100%; margin: 0px">
@@ -42,9 +43,14 @@
 
   <div id='core' style="height: calc(100% - 118px); width: 100%;">
 
-    <!--All of the lokens stuff goes here-->
-    <div id='lst:lokens' class=w100 style="overflow: hidden; display: none;">
-      <p>TEST</p>
+    <div id='div:lokens' class=w100 style="overflow: hidden; display: none;">
+      <div class="lokens_balance w100 light" style="overflow: hidden; position: relative; display: flex; align-items: center; height: 48px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); border-radius: 8px;">
+        <div id="balance_container" style="white-space: nowrap; width: 100%; text-align: center; text-overflow: ellipsis; overflow: hidden; display: inline-block;">Account Balance: </div>
+      </div>
+      <div style="display: flex; flex-direction: row; justify-content: center; align-items: center; margin-top: 16px;">
+        <input id="lokens_amount" type="number" min="0" step="1" placeholder="Amount" style="height: 36px; font-size: 18px; text-align: center; border: none; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.10); margin-right: 12px; background: #fff; color: #222; width: 120px;" />
+        <button id="btn_send_lokens" onclick="button_send_lokens()" style="height: 36px; font-size: 18px; border: none; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.10); background: #fff; color: #222; padding: 0 24px; cursor: pointer;">Send</button>
+      </div>
     </div>
 
     <div id='lst:chats' class=w100 style='overflow: hidden'></div>
@@ -522,6 +528,17 @@
       <span style="color: #e85132 /* var(--red) */;font-weight: 900;">WIPE EVERYTHING IMMEDIATELY</span></button><hr>
     &nbsp;
   </div></div>
+
+  <div id="send-lokens-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 9999;">
+    <div style="background: #fff; border-radius: 12px; padding: 24px; min-width: 320px; max-width: 90vw; box-shadow: 0 4px 24px rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center;">
+      <h3 style="margin-top: 0;">Send Lokens</h3>
+      <div id="send-lokens-contact-list" style="max-height: 40vh; overflow-y: auto; width: 100%; margin-bottom: 16px;"></div>
+      <div style="display: flex; gap: 12px; width: 100%; justify-content: flex-end;">
+        <button onclick="document.getElementById('send-lokens-overlay').style.display='none'" style="padding: 8px 16px; border-radius: 6px; border: none; background: #eee; cursor: pointer;">Cancel</button>
+        <button id="send-lokens-confirm-btn" style="padding: 8px 16px; border-radius: 6px; border: none; background: #e85132; color: #fff; cursor: pointer;" onclick="confirm_send_lokens()">Send</button>
+      </div>
+    </div>
+  </div>
 
 </div>
 </body>

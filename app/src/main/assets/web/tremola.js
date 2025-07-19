@@ -815,7 +815,8 @@ function resetTremola() { // wipes browser-side content
         "profile": {},
         "id": myId,
         "settings": get_default_settings(),
-        "board": {}
+        "board": {},
+        "lokens_ledger": get_new_ledger()
     }
     var n = recps2nm([myId])
 
@@ -1065,10 +1066,23 @@ function b2f_new_event(e) { // incoming SSB log event: we get map with three ent
                 }
             }
 
+        } else if (e.public[0] == "LOK") {
+
+            // Send the event to the backend to handle it
+            Android.new_ledger_received(e.public[1]);
+
         }
         persist();
         must_redraw = true;
     }
+}
+
+function b2f_new_lokens_ledger(ledger) {
+
+    // Some parsing may be needed but for now just directly assign the log
+    tremola.lokens_ledger = ledger;
+    persist();
+    load_lokens_page();
 }
 
 function b2f_new_contact(fid) {
@@ -1131,6 +1145,11 @@ function b2f_initialize(id) {
     load_chat_list()
     load_contact_list()
     load_board_list()
+
+    if(tremola.lokens_ledger == undefined) {
+        tremola.lokens_ledger = get_new_ledger();
+    }
+    load_lokens_log()
 
     closeOverlay();
     setScenario('chats');
