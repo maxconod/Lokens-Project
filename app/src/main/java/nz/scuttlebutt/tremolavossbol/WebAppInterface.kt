@@ -345,14 +345,20 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         val myAccount = ledger.idToAccounts[myId]
         val updatedMyAccount = giveTo(myAccount, amount, recipient)
         val otherAccount = ledger.idToAccounts[recipient]
+
+        if (otherAccount == null) {
+            val newOtherAccount = initializeAccount(recipient)
+            val updatedLedger = add(ledger, newOtherAccount)
+        }
+
         val updatedOtherAccount = ackFrom(otherAccount, myAccount)
 
         // Update the ledger
-        val newLedger = add(ledger, updatedMyAccount)
-        val newLedger = add(ledger, updatedOtherAccount)
+        val newLedger = add(updatedLedger, updatedMyAccount)
+        val finalLedger = add(newLedger, updatedOtherAccount)
 
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
-        Bipf.list_append(lst, Bipf.mkString(ledger))
+        Bipf.list_append(lst, Bipf.mkString(finalLedger))
 
         val body = Bipf.encode(lst)
         if (body != null) {
@@ -374,7 +380,7 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     fun create_ledger(myId: String) {
         val lst = Bipf.mkList()
         val newLedger = initializeLedger()
-        val account =initializeAccount(myId)
+        val account = initializeAccount(myId)
 
         // Update the ledger
         val updatedLedger = add(newLedger, account)
