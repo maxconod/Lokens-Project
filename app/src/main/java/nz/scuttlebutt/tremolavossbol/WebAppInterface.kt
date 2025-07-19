@@ -29,6 +29,7 @@ import nz.lokens2023.algorithm_5.initialize as initializeLedger
 import nz.lokens2023.algorithm_1.initialize as initializeAccount
 import nz.lokens2023.algorithm_5.Ledger
 import nz.lokens2023.algorithm_1.giveTo
+import nz.lokens2023.algorithm_1.ackFrom
 import org.json.JSONArray
 
 import kotlinx.serialization.encodeToString
@@ -343,9 +344,12 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
 
         val myAccount = ledger.idToAccounts[myId]
         val updatedMyAccount = giveTo(myAccount, amount, recipient)
+        val otherAccount = ledger.idToAccounts[recipient]
+        val updatedOtherAccount = ackFrom(otherAccount, myAccount)
 
         // Update the ledger
         val newLedger = add(ledger, updatedMyAccount)
+        val newLedger = add(ledger, updatedOtherAccount)
 
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
         Bipf.list_append(lst, Bipf.mkString(ledger))
