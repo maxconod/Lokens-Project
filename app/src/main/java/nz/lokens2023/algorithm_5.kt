@@ -23,7 +23,7 @@ fun add(l: Ledger, a: Account): Ledger {
         val accountOldA = l.idToAccounts[a.id];
 
         if (accountOldA != null) {
-            lNew.idToAccounts[a.id] = mergeAccounts(accountOldA, a);
+            lNew.idToAccounts[a.id] = merge(accountOldA, a);
         } else {
             error("The id=${a.id} is present " +
                     "in the ledger but missing a value")
