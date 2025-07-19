@@ -2,20 +2,24 @@
 
 "use strict";
 
+
 function get_new_ledger(){
     //This is called only once, at the very first time, it should create a new ledger and add
     //a new account with myId as the id
-    myId;
-    return "15";
+    myId = id;
+    backend
+    tremola.lokens_ledger = backend("lokens:create" + " " + myid)
+    return tremola.lokens_ledger;
 }
 
 function ledger_get_balance(id) {
     ledger = tremola.lokens_ledger;
-    return 15
+    return backend("lokens:balance" + " " + id)
 }
 
 function load_lokens_page() {
     // Retrieve the balance from tremola.lokens_log
+    myId = id;
     var balance = ledger_get_balance(myId);
 
     // Get the balance container div
@@ -24,6 +28,23 @@ function load_lokens_page() {
         balanceDiv.textContent = 'Account Balance: ' + balance;
     }
 }
+
+/*
+
+if time allows:
+
+function button_burn_lokens() {}
+
+function confirm_burn_lokens() {}
+
+*/
+
+function button_create_lokens() {
+
+}
+
+function confirm_create_lokens() {}
+
 
 function button_send_lokens() {
     // Immediately return if no amount is specified
