@@ -316,11 +316,6 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         val myId = act.idStore.identity.public
 
         //GiveTo from ME to recipient
-        val body = Bipf.encode(lst)
-        if (body != null) {
-            act.tinyNode.publish_public_content(body)
-        }
-
         if (amount == null || amount <= 0L) {
             error("Invalid amount of tokens: $amount")
             return
@@ -334,6 +329,11 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
 
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
         Bipf.list_append(lst, Bipf.mkString(ledger))
+
+        val body = Bipf.encode(lst)
+        if (body != null) {
+            act.tinyNode.publish_public_content(body)
+        }
     }
 
     @JavascriptInterface
