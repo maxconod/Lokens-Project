@@ -7,6 +7,7 @@ following highlights:
 - supports several internal "apps":
   - chat, featuring voice messaging
   - Kanban boards for collaborative planning
+  - Lokens, a decentralized local cryptocurrency
 - has easy onboarding: user IDs from neighboring devices are automatically imported
 - works "offline-first" i.e., no Internet connection needed to edit your Kanban board
 - offers local Bluetooth Low Energy (BLE) as well as websocket (over the Internet) communication interfaces
