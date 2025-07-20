@@ -24,17 +24,15 @@ import nz.scuttlebutt.tremolavossbol.utils.Constants.Companion.TINYSSB_APP_KANBA
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toBase64
 import nz.scuttlebutt.tremolavossbol.utils.HelperFunctions.Companion.toHex
 import nz.lokens2023.algorithm_1.Account
+import nz.lokens2023.algorithm_1.ackFrom
 import nz.lokens2023.algorithm_1.create
 import nz.lokens2023.algorithm_5.initialize as initializeLedger
 import nz.lokens2023.algorithm_1.initialize as initializeAccount
-import nz.lokens2023.algorithm_5.Ledger
 import nz.lokens2023.algorithm_1.giveTo
-import nz.lokens2023.algorithm_1.ackFrom
+import nz.lokens2023.algorithm_5.Ledger
+import nz.lokens2023.algorithm_5.add
+import nz.lokens2023.algorithm_5.mergeLedgers
 import org.json.JSONArray
-
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
-
 
 // pt 3 in https://betterprogramming.pub/5-android-webview-secrets-you-probably-didnt-know-b23f8a8b5a0c
 
@@ -184,16 +182,17 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
             }
             "lokens:send" -> {
 
-                val ledger = args[1]
+                val ledgerJSON = args[1]
                 val amount = args[2]
                 val recipient = args[3]
-                Log.d("lokens:send", "$amount from me to $recipient")
-                send_lokens(ledger, amount, recipient)
+                val ledger = jsonToLedger(ledgerJSON); // convert JSON string to Ledger object
+                send_lokens(ledger, amount.toLong(), recipient)
                 return
             }
             "lokens:createLokens" -> {
-                val amount = args[1]
-                create_lokens(amount)
+                val amount = args[1].toLong()
+                val ledger = jsonToLedger(args[2]) // convert JSON string to Ledger object
+                create_lokens(amount, ledger)
                 return
             }
             "lokens:create" -> {
@@ -279,8 +278,65 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
         })
     }
 
-    fun ledgerToJson(ledger: Ledger): String {
-        return Json.encodeToString(ledger)
+    private fun ledgerToJson(ledger: Ledger): String {
+        var json = "{ "
+        for ((id, account) in ledger.idToAccounts) {
+            json += "\"$id\": ${accountToJson(account)}, "
+        }
+        json = json.dropLast(2) // remove last comma and space
+        return json + "}"
+    }
+
+    private fun accountToJson(account: Account): String {
+        return "{ \"id\": \"${account.id}\", " +
+                "\"createdAmount\": ${account.createdAmount}, " +
+                "\"burnedAmount\": ${account.burnedAmount}, " +
+                "\"givenTo\": ${mapToJson(account.givenTo)}, " +
+                "\"ackFrom\": ${mapToJson(account.ackFrom)} }"
+    }
+
+    private fun mapToJson(map: Map<String, Long>): String {
+        var json = "{"
+        for ((key, value) in map) {
+            json += "\"$key\": $value, "
+        }
+        if (json.length < 2) return "{}" // return empty map if no entries
+        json = json.dropLast(2) // remove last comma and space
+        return json + "}"
+    }
+
+    private fun jsonToLedger(json: String): Ledger {
+        Log.d("jsonToLedger", "Parsing JSON: $json")
+        val ledger = Ledger()
+        val jsonObject = JSONObject(json)
+        val keys = jsonObject.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val accountJson = jsonObject.getJSONObject(id)
+            val account = Account(
+                id = accountJson.getString("id"),
+                createdAmount = accountJson.getLong("createdAmount"),
+                burnedAmount = accountJson.getLong("burnedAmount"),
+                givenTo = jsonToMap(accountJson.getJSONObject("givenTo")),
+                ackFrom = jsonToMap(accountJson.getJSONObject("ackFrom"))
+            )
+            ledger.idToAccounts[id] = account
+        }
+        return ledger
+    }
+
+    fun jsonToMap(jsonObject: JSONObject): MutableMap<String, Long> {
+        val map = mutableMapOf<String, Long>()
+        val keys = jsonObject.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            map[key] = jsonObject.getLong(key)
+        }
+        return map
+    }
+
+    fun byteArrayToID(byteArray: ByteArray): String {
+        return "@" + Base64.encodeToString(byteArray, Base64.NO_WRAP) + ".ed25519"
     }
 
     private fun importIdentity(secret: String): Boolean {
@@ -331,66 +387,67 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
             act.tinyNode.publish_public_content(body)
     }
 
-    fun send_lokens(ledger: Ledger, amount: Long, recipient: String) {
-
+    private fun publish_ledger(ledger: String) {
         val lst = Bipf.mkList()
-        val myId = act.idStore.identity.public
-
-        //GiveTo from ME to recipient
-        if (amount == null || amount <= 0L) {
-            error("Invalid amount of tokens: $amount")
-            return
-        }
-
-        val myAccount = ledger.idToAccounts[myId]
-        val updatedMyAccount = giveTo(myAccount, amount, recipient)
-        val otherAccount = ledger.idToAccounts[recipient]
-
-        if (otherAccount == null) {
-            val newOtherAccount = initializeAccount(recipient)
-            val updatedLedger = add(ledger, newOtherAccount)
-        }
-
-        val updatedOtherAccount = ackFrom(otherAccount, myAccount)
-
-        // Update the ledger
-        val newLedger = add(updatedLedger, updatedMyAccount)
-        val finalLedger = add(newLedger, updatedOtherAccount)
-
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
-        Bipf.list_append(lst, Bipf.mkString(finalLedger))
-
+        Bipf.list_append(lst, Bipf.mkString(ledger))
         val body = Bipf.encode(lst)
         if (body != null) {
             act.tinyNode.publish_public_content(body)
         }
     }
 
-    fun create_lokens(amount: Long) {
-
-        val lst = Bipf.mkList()
-        val myId = act.idStore.identity.public
+    private fun send_lokens(ledger: Ledger, amount: Long, recipient: String) {
+        val myId = byteArrayToID(act.idStore.identity.verifyKey)
+        if (amount <= 0L) {
+            return
+        }
         val myAccount = ledger.idToAccounts[myId]
-        val updatedMyAccount = create(myAccount, amount)
+        val updatedMyAccount = giveTo(myAccount!!, amount, recipient)
+        var newLedger = add(ledger, updatedMyAccount)
 
-        // Update the ledger
-        val newLedger = add(ledger, updatedMyAccount)
+        if(!ledger.idToAccounts.containsKey(recipient)){
+            // If recipient does not exist, create a new account for them
+            val newAccount = initializeAccount(recipient)
+            newLedger = add(newLedger, newAccount)
+        }
+
+        val recipientAccount = ackFrom(newLedger.idToAccounts[recipient]!!, newLedger.idToAccounts[myId]!!)
+        newLedger = add(newLedger, recipientAccount)
+
+        val newLedgerJSON = ledgerToJson(newLedger)
+        publish_ledger(newLedgerJSON)
     }
 
-    fun create_ledger(myId: String) {
-        val lst = Bipf.mkList()
-        val newLedger = initializeLedger()
-        val account = initializeAccount(myId)
+    private fun create_lokens(amount: Long, ledger: Ledger) {
+        val myId = byteArrayToID(act.idStore.identity.verifyKey)
+        val myAccount = create(ledger.idToAccounts[myId]!!, amount)
+        val newLedger = add(ledger, myAccount)
+        val newLedgerJSON = ledgerToJson(newLedger)
+        publish_ledger(newLedgerJSON)
+    }
 
-        // Update the ledger
-        val updatedLedger = add(newLedger, account)
+    private fun create_ledger(myId: String) {
+        var ledger = initializeLedger()
+        val account = initializeAccount(myId)
+        ledger = add(ledger, account)
+        val newLedgerJSON = ledgerToJson(ledger)
+        publish_ledger(newLedgerJSON)
     }
 
     @JavascriptInterface
-    fun new_ledger_received(ledger: Ledger, old_ledger: Ledger) {
+    fun new_ledger_received(ledgerJSON: String, oldLedgerJSON: String) {
 
-        // Merge ledger and new ledger here
-        eval("b2f_new_lokens_ledger('$ledger')")
+        var ledger = jsonToLedger(ledgerJSON)
+        if (oldLedgerJSON.isNotEmpty()){
+            val oldLedger = jsonToLedger(oldLedgerJSON)
+            if(ledger == oldLedger)
+                return
+            ledger = mergeLedgers(ledger, oldLedger)
+        }
+        val newLedgerJSON = ledgerToJson(ledger)
+        publish_ledger(newLedgerJSON)
+        eval("b2f_new_lokens_ledger('$newLedgerJSON')")
     }
 
     fun kanban(bid: String?, prev: List<String>?, operation: String, args: List<String>?) {

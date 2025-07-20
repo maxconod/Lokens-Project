@@ -4,25 +4,35 @@
 
 
 function create_ledger(){
-    //This is called only once, at the very first time, it should create a new ledger and add
-    //a new account with myId as the id
-    myId = id;
-    backend("lokens:create" + " " + myid)
-}
-
-function b2f_new_lokens_ledger(ledger) {
-    tremola.lokens_ledger = ledger;
-    persist()
+    backend("lokens:create" + " " + myId);
 }
 
 function ledger_get_balance(id) {
-    ledger = tremola.lokens_ledger;
-
+    var account = tremola.lokens_ledger[id];
+    if (!account) return 0;
+    var debits = account.createdAmount;
+    // Add up all values in account.ackFrom
+    if (account.ackFrom) {
+        for (let key in account.ackFrom) {
+            if (account.ackFrom.hasOwnProperty(key)) {
+                debits += account.ackFrom[key];
+            }
+        }
+    }
+    var credits = account.burnedAmount;
+    // Add up all values in account.givenTo
+    if (account.givenTo) {
+        for (let key in account.givenTo) {
+            if (account.givenTo.hasOwnProperty(key)) {
+                credits += account.givenTo[key];
+            }
+        }
+    }
+    return debits - credits;
 }
 
 function load_lokens_page() {
     // Retrieve the balance from tremola.lokens_log
-    myId = id;
     var balance = ledger_get_balance(myId);
 
     // Get the balance container div
@@ -32,22 +42,12 @@ function load_lokens_page() {
     }
 }
 
-/*
-
-if time allows:
-
-function button_burn_lokens() {}
-
-function confirm_burn_lokens() {}
-
-*/
-
 function button_create_lokens() {
     let amountInput = document.getElementById('lokens_create_amount');
     if (!amountInput || !amountInput.value || Number(amountInput.value) <= 0) return;
 
     let amount = amountInput.value;
-    backend("lokens:createLokens" + " " + amount);
+    backend("lokens:createLokens" + " " + amount + " " + JSON.stringify(tremola.lokens_ledger));
     amountInput.value = '';
 }
 
@@ -119,7 +119,7 @@ function confirm_send_lokens() {
     // Hide the overlay
     if (overlay) overlay.style.display = 'none';
 
-    ledger = tremola.lokens_ledger; // Stringify into JSON
+    const ledger = JSON.stringify(tremola.lokens_ledger); // Stringify into JSON
 
     backend("lokens:send "+ ledger + " " + amount + " " + selectedContact);
 
