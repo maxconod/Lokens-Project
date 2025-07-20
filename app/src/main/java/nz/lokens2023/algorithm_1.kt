@@ -3,7 +3,7 @@ package nz.lokens2023.algorithm_1
 import nz.lokens2023.algorithm_2.balance
 import nz.lokens2023.algorithm_2.unackedFrom
 
-// Ideally, would check in the backend for this.
+// Add your ID to this set to enable creation
 val C = setOf("@cejIjsvK+FP4m6VT+2+t8Y0jaDVPrhgINlVEno0sI+o=.ed25519")
 
 class Account(
