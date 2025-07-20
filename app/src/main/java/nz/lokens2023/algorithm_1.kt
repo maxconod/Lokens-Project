@@ -40,8 +40,8 @@ fun initialize(id: String): Account {
 }
 
 fun create(a: Account, amount: Long): Account {
-    //if (a.id in C && amount > 0) {
-    if (amount > 0) {
+    if (a.id in C && amount > 0) {
+    //if (amount > 0) {
         val aNew = copy(a)
         aNew.createdAmount += amount
         return aNew

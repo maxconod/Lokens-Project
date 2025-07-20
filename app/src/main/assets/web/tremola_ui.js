@@ -40,9 +40,12 @@ var scenarioMenu = {
         // ['<del>Force sync</del>', 'menu_sync'],
         ['Settings', 'menu_settings'],
         ['About', 'menu_about']],
+    'lokens': [['Connected Devices', 'menu_connection'],
+        ['Settings', 'menu_settings'],
+        ['About', 'menu_about']],
     /*
       ['Redraw', 'menu_redraw'],
-      ['Sync', 'menu_sync'],
+      ['Sync', 'menu_sync'],z
       ['Redraw', 'menu_redraw'],
       ['Restream', 'menu_stream_all_posts'],
       ['Import ID', 'menu_import_id'],
