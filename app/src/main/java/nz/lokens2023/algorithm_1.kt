@@ -40,8 +40,9 @@ fun initialize(id: String): Account {
 }
 
 fun create(a: Account, amount: Long): Account {
-    if (a.id in C && amount > 0) {
-        var aNew = copy(a)
+    //if (a.id in C && amount > 0) {
+    if (amount > 0) {
+        val aNew = copy(a)
         aNew.createdAmount += amount
         return aNew
     } else {
@@ -51,7 +52,7 @@ fun create(a: Account, amount: Long): Account {
 
 fun burn(a: Account, amount: Long): Account {
     if (amount > 0 && balance(a) >= amount) {
-        var aNew = copy(a)
+        val aNew = copy(a)
         aNew.burnedAmount += amount
         return aNew
     } else {
@@ -61,7 +62,7 @@ fun burn(a: Account, amount: Long): Account {
 
 fun giveTo(a: Account, amount: Long, id: String): Account {
     if (amount > 0 && balance(a) >= amount) {
-        var aNew = copy(a)
+        val aNew = copy(a)
         // The pseudocode for this algorithm specifies using the old state
         // However it is safer to use the new state that was just created
         // Especially to avoid bugs in multithreaded environments or any potential mutation.
@@ -75,7 +76,7 @@ fun giveTo(a: Account, amount: Long, id: String): Account {
 
 fun ackFrom(a: Account, b: Account): Account {
     if (unackedFrom(a, b) > 0) {
-        var aNew = copy(a)
+        val aNew = copy(a)
         val current = aNew.ackFrom.getOrDefault(b.id, 0)
         val received = b.givenTo.getOrDefault(a.id, 0)
         aNew.ackFrom[b.id] = maxOf(current, received)

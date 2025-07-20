@@ -279,12 +279,10 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     private fun ledgerToJson(ledger: Ledger): String {
-        var json = "{ "
-        for ((id, account) in ledger.idToAccounts) {
-            json += "\"$id\": ${accountToJson(account)}, "
+        val entries = ledger.idToAccounts.map { (id, account) ->
+            "\"$id\": ${accountToJson(account)}"
         }
-        json = json.dropLast(2) // remove last comma and space
-        return json + "}"
+        return "{ " + entries.joinToString(", ") + " }"
     }
 
     private fun accountToJson(account: Account): String {
@@ -296,13 +294,11 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     private fun mapToJson(map: Map<String, Long>): String {
-        var json = "{"
-        for ((key, value) in map) {
-            json += "\"$key\": $value, "
+        if (map.isEmpty()) return "{}"
+        val entries = map.entries.joinToString(", ") { (key, value) ->
+            "\"$key\": $value"
         }
-        if (json.length < 2) return "{}" // return empty map if no entries
-        json = json.dropLast(2) // remove last comma and space
-        return json + "}"
+        return "{ $entries }"
     }
 
     private fun jsonToLedger(json: String): Ledger {
@@ -388,9 +384,12 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
     }
 
     private fun publish_ledger(ledger: String) {
+        val compactLedger = ledger.replace(" ", "")
+        Log.d("publish_ledger", "Publishing ledger: $compactLedger")
+        eval("b2f_new_lokens_ledger('$compactLedger')")
         val lst = Bipf.mkList()
         Bipf.list_append(lst, TINYSSB_APP_LOKENS)
-        Bipf.list_append(lst, Bipf.mkString(ledger))
+        Bipf.list_append(lst, Bipf.mkString(compactLedger))
         val body = Bipf.encode(lst)
         if (body != null) {
             act.tinyNode.publish_public_content(body)
@@ -437,17 +436,19 @@ class WebAppInterface(val act: MainActivity, val webView: WebView) {
 
     @JavascriptInterface
     fun new_ledger_received(ledgerJSON: String, oldLedgerJSON: String) {
-
+        Log.d("new_ledger_received", "Received new ledger: $ledgerJSON")
+        Log.d("new_ledger_received", "Old ledger: $oldLedgerJSON")
         var ledger = jsonToLedger(ledgerJSON)
         if (oldLedgerJSON.isNotEmpty()){
             val oldLedger = jsonToLedger(oldLedgerJSON)
-            if(ledger == oldLedger)
+            if(ledger == oldLedger) {
+                Log.d("new_ledger_received", "Ledgers are the same, no merge needed.")
                 return
+            }
             ledger = mergeLedgers(ledger, oldLedger)
         }
         val newLedgerJSON = ledgerToJson(ledger)
         publish_ledger(newLedgerJSON)
-        eval("b2f_new_lokens_ledger('$newLedgerJSON')")
     }
 
     fun kanban(bid: String?, prev: List<String>?, operation: String, args: List<String>?) {

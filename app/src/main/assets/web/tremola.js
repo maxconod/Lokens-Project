@@ -1068,13 +1068,19 @@ function b2f_new_event(e) { // incoming SSB log event: we get map with three ent
 
         } else if (e.public[0] == "LOK") {
             // Send the event to the backend to handle it
-            var old_ledger;
-            if(tremola.lokens_ledger) {
-                old_ledger = JSON.stringify(tremola.lokens_ledger);
-            }else{
-                old_ledger = "";
+            if(e.header.fid != myId) {
+                var old_ledger;
+                if(tremola.lokens_ledger) {
+                    old_ledger = JSON.stringify(tremola.lokens_ledger);
+                    if(old_ledger == e.public[1]) {
+                        console.log("Received same ledger, ignoring")
+                        return;
+                    }
+                }else{
+                    old_ledger = "";
+                }
+                Android.new_ledger_received(e.public[1], old_ledger);
             }
-            Android.new_ledger_received(e.public[1], old_ledger);
         }
         persist();
         must_redraw = true;
